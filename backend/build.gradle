@@ -1,0 +1,34 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '4.2.0'
+}
+
+group = 'kr.co'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    // 버전은 Spring Boot BOM 이 관리한다(직접 쓰지 않는다)
+    implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
+    implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+    // CI 에서만 테스트를 병렬로 돌린다(코어 수의 절반)
+    if (System.getenv('CI')) {
+        maxParallelForks = Math.max(1, Runtime.runtime.availableProcessors().intdiv(2))
+    }
+}

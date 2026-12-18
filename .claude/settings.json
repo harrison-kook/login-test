@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "ai-team-standard": {
+      "source": { "source": "git", "url": "https://github.com/harrison-kook/login-test.git", "ref": "main" }
+    }
+  },
+  "enabledPlugins": {
+    "team-tdd@ai-team-standard": true
+  }
+}

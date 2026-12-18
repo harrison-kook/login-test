@@ -1,0 +1,57 @@
+{
+  "platform": "github",
+  "profiles": [
+    {
+      "name": "backend",
+      "preset": "java-gradle",
+      "dir": "backend",
+      "main": [
+        "backend/src/main/**"
+      ],
+      "test": [
+        "backend/src/test/**"
+      ],
+      "classRoots": [
+        "backend/src/test/java/"
+      ],
+      "redInclude": [
+        "backend/**/*Test.java",
+        "backend/**/*Tests.java"
+      ],
+      "testCommand": "./gradlew test",
+      "buildCommand": "./gradlew build",
+      "compile": "./gradlew compileTestJava -q",
+      "red": "./gradlew test -q {each:--tests {class}}",
+      "run": "./gradlew bootRun",
+      "ciImage": "eclipse-temurin:25-jdk"
+    },
+    {
+      "name": "web",
+      "preset": "js-vitest",
+      "dir": "frontend/web",
+      "main": [
+        "frontend/web/src/**"
+      ],
+      "test": [
+        "frontend/web/**/*.test.{js,jsx,ts,tsx,mjs,cjs,vue}",
+        "frontend/web/**/*.spec.{js,jsx,ts,tsx}",
+        "frontend/web/**/__tests__/**",
+        "frontend/web/tests/**"
+      ],
+      "redInclude": [
+        "frontend/web/**/*.test.*",
+        "frontend/web/**/*.spec.*"
+      ],
+      "testCommand": "npm test",
+      "buildCommand": "npm test && npm run build",
+      "red": "npx vitest run {each:{file}}",
+      "run": "npm run dev",
+      "isolation": {
+        "requirePaths": [
+          "node_modules"
+        ]
+      },
+      "ciImage": "node:26"
+    }
+  ]
+}
