@@ -44,6 +44,10 @@ public class SecurityConfig {
     ClientRegistrationRepository clientRegistrationRepository(SocialOAuthProperties properties,
             Environment environment) {
         boolean localFake = environment.matchesProfiles(LOCAL_FAKE_PROFILE);
+        if (localFake) {
+            // 결정 20261218-auth-a11y-and-review-nits 6
+            log.warn("local-fake 프로필: 가짜 공급자 사용 중, 운영 금지");
+        }
         List<ClientRegistration> registrations = SocialClientRegistrations.build(properties, localFake);
         boolean kakaoOn = registrations.stream()
                 .anyMatch(r -> OAuthProvider.KAKAO.registrationId().equals(r.getRegistrationId()));
@@ -102,9 +106,11 @@ public class SecurityConfig {
                         .failureHandler(failureHandler))
                 .addFilterBefore(new SocialProviderPathFilter(clientRegistrationRepository, failureHandler),
                         OAuth2AuthorizationRequestRedirectFilter.class)
-                // 로그아웃: CSRF 토큰이 있는 POST, 우리 세션만 끝내고 204(결정 20261218-auth-session, -logout-relogin-fake)
+                // 로그아웃: CSRF 토큰이 있는 POST, 우리 세션만 끝내고 세션 쿠키를 지운 뒤 204
+                // (결정 20261218-auth-session, -logout-relogin-fake, -a11y-and-review-nits 5)
                 .logout(logout -> logout
                         .logoutUrl(LOGOUT_URI)
+                        .deleteCookies("JSESSIONID")
                         .logoutSuccessHandler(new HttpStatusReturningLogoutSuccessHandler(HttpStatus.NO_CONTENT)));
         return http.build();
     }

@@ -37,6 +37,7 @@ public class MemberService {
      * 재로그인은 닉네임·이메일을 바꾸지 않는다.
      * 같은 공급자 계정의 동시 첫 로그인에서 유일 제약에 지면 이미 만들어진 회원으로 로그인한다
      * (결정 20261218-auth-login-hardening 8). 가입과 재조회는 각각 따로 커밋한다.
+     * 진 뒤 다시 조회해도 공급자 계정이 없으면 UNKNOWN(원인은 유일 제약 위반, 결정 20261218-auth-a11y-and-review-nits 4).
      *
      * @throws kr.co.tororang.auth.SocialLoginException 첫 로그인인데 닉네임이 없으면 MISSING_REQUIRED_ATTRIBUTE
      */
@@ -51,7 +52,8 @@ public class MemberService {
         try {
             return tx.execute(status -> register(profile));
         } catch (DataIntegrityViolationException lostRace) {
-            return tx.execute(status -> relogin(profile)).orElseThrow(() -> lostRace);
+            return tx.execute(status -> relogin(profile))
+                    .orElseThrow(() -> new SocialLoginException(SocialLoginErrorCode.UNKNOWN, lostRace));
         }
     }
 
