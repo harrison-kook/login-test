@@ -7,7 +7,7 @@ export default function SkipLink({ targetRef }) {
     targetRef.current?.focus();
   }
   return (
-    <a href="#main" onClick={handleClick}>
+    <a href="#main" className="skip-link" onClick={handleClick}>
       본문 바로가기
     </a>
   );
