@@ -107,6 +107,17 @@ class SocialLoginFailureHandlerTest {
                 .contains("SocialLoginException");
     }
 
+    // 회귀 가드: OAuth2 예외가 아닌 실패는 oauth2Error=- 로 적는다(결정 20261218-auth-login-failure-log 로그 형식)
+    @Test
+    void OAuth2_예외가_아닌_실패면_로그에_oauth2Error_는_하이픈이다(CapturedOutput output) throws Exception {
+        handler.onAuthenticationFailure(kakaoCallback(), new MockHttpServletResponse(),
+                new SocialLoginException(SocialLoginErrorCode.MISSING_REQUIRED_ATTRIBUTE));
+
+        assertThat(output.getAll())
+                .contains("oauth2Error=- ")
+                .contains("exception=SocialLoginException");
+    }
+
     // 경계: OAuth2 오류 코드는 영문자·숫자·_·.·- 로 된 64자 이하만 그대로, 아니면 invalid
     @Test
     void OAuth2_오류_코드가_허용_문자로_된_64자면_로그에_그대로_남는다(CapturedOutput output) throws Exception {
@@ -128,7 +139,7 @@ class SocialLoginFailureHandlerTest {
 
         assertThat(output.getAll())
                 .doesNotContain(code65)
-                .contains("invalid")
+                .contains("oauth2Error=invalid ")
                 .contains("OAuth2AuthenticationException");
     }
 
@@ -140,7 +151,7 @@ class SocialLoginFailureHandlerTest {
 
         assertThat(output.getAll())
                 .doesNotContain("FORGED-LOG-LINE")
-                .contains("invalid")
+                .contains("oauth2Error=invalid ")
                 .contains("OAuth2AuthenticationException");
     }
 
@@ -151,7 +162,7 @@ class SocialLoginFailureHandlerTest {
 
         assertThat(output.getAll())
                 .doesNotContain("private@example.com")
-                .contains("invalid");
+                .contains("oauth2Error=invalid ");
     }
 
     @Test
