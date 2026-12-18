@@ -1,6 +1,7 @@
 package kr.co.tororang.member;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.catchThrowableOfType;
 
 import java.time.Instant;
 import java.util.ArrayList;
@@ -20,6 +21,8 @@ import org.springframework.context.annotation.Import;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import kr.co.tororang.auth.OAuthProvider;
+import kr.co.tororang.auth.SocialLoginErrorCode;
+import kr.co.tororang.auth.SocialLoginException;
 import kr.co.tororang.auth.SocialProfile;
 import kr.co.tororang.support.IntegrationTestSupport;
 import kr.co.tororang.support.MutableClock;
@@ -100,6 +103,52 @@ class MemberServiceTest extends IntegrationTestSupport {
         assertThat(stored.createdAt()).isEqualTo(T1);
         assertThat(stored.lastLoginAt()).isEqualTo(T2);
         assertThat(stored.linkedAt()).isEqualTo(T1);
+    }
+
+    // 재로그인은 저장값 유지(결정 20261218-auth-logout-relogin-fake)
+    @Test
+    void 다시_로그인할_때_공급자_닉네임_이메일이_달라도_가입_때_값을_유지한다() {
+        clock.set(T1);
+        Member first = memberService.loginOrRegister(kakao("910009", "가입닉", "join-910009@example.com"));
+        clock.set(T2);
+
+        Member again = memberService.loginOrRegister(kakao("910009", "바뀐닉", "changed-910009@example.com"));
+
+        assertThat(again.getId()).isEqualTo(first.getId());
+        assertThat(again.getNickname()).isEqualTo("가입닉");
+        assertThat(again.getEmail()).isEqualTo("join-910009@example.com");
+        Stored stored = storedMemberOf("kakao", "910009");
+        assertThat(stored.nickname()).isEqualTo("가입닉");
+        assertThat(stored.email()).isEqualTo("join-910009@example.com");
+        assertThat(stored.lastLoginAt()).isEqualTo(T2);
+    }
+
+    @Test
+    void 다시_로그인할_때_닉네임이_없어도_저장된_닉네임으로_로그인한다() {
+        clock.set(T1);
+        Member first = memberService.loginOrRegister(kakao("910010", "저장닉", null));
+        clock.set(T2);
+
+        Member again = memberService.loginOrRegister(kakao("910010", null, null));
+
+        assertThat(again.getId()).isEqualTo(first.getId());
+        assertThat(again.getNickname()).isEqualTo("저장닉");
+        Stored stored = storedMemberOf("kakao", "910010");
+        assertThat(stored.nickname()).isEqualTo("저장닉");
+        assertThat(stored.lastLoginAt()).isEqualTo(T2);
+    }
+
+    // 오류: 첫 로그인 닉네임 없음
+    @Test
+    void 첫_로그인인데_닉네임이_없으면_MISSING_REQUIRED_ATTRIBUTE_이고_회원을_만들지_않는다() {
+        clock.set(T1);
+
+        SocialLoginException e = catchThrowableOfType(SocialLoginException.class,
+                () -> memberService.loginOrRegister(kakao("910011", null, "no-nick-910011@example.com")));
+
+        assertThat(e).as("SocialLoginException").isNotNull();
+        assertThat(e.errorCode()).isEqualTo(SocialLoginErrorCode.MISSING_REQUIRED_ATTRIBUTE);
+        assertThat(socialAccountRepository.findByProviderAndProviderUserId("kakao", "910011")).isEmpty();
     }
 
     // 경계: 이메일 선택

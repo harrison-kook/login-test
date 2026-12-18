@@ -4,6 +4,7 @@ import { afterEach, describe, expect, test, vi } from 'vitest';
 import HomePage from './HomePage.jsx';
 import { fetchMe, logout } from '../api/auth.js';
 import { navigate } from '../navigation.js';
+import { LOGOUT_FAILED_MESSAGE } from '../auth/errorMessages.js';
 
 // 홈 / (결정 20261218-auth-screens-errors, 20261218-auth-session).
 // 로그인 회원의 닉네임과 로그아웃 버튼. 미로그인(/api/me 401 → fetchMe null)이면 /login 으로,
@@ -76,6 +77,32 @@ describe('HomePage', () => {
 
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
     expect(logout).toHaveBeenCalledTimes(1);
+  });
+
+  // 오류: 로그아웃 실패(403·네트워크 오류·쿠키 없음 403 은 모두 logout() 예외로 온다)
+  test('로그아웃이 실패하면 홈에 머물고 로그아웃 실패 문구를 보여 준다', async () => {
+    const user = userEvent.setup();
+    fetchMe.mockResolvedValue(ME);
+    logout.mockRejectedValue(new Error('403'));
+    render(<HomePage />);
+    const main = await findMain();
+
+    await user.click(await main.findByRole('button', { name: '로그아웃' }));
+
+    expect(await main.findByText(LOGOUT_FAILED_MESSAGE)).toBeTruthy();
+    expect(navigate).not.toHaveBeenCalled();
+    expect(main.getByText(ME.nickname, { exact: false })).toBeTruthy();
+    expect(main.getByRole('button', { name: '로그아웃' })).toBeTruthy();
+  });
+
+  test('로그아웃 전에는 로그아웃 실패 문구가 없다', async () => {
+    fetchMe.mockResolvedValue(ME);
+    render(<HomePage />);
+    const main = await findMain();
+
+    await main.findByRole('button', { name: '로그아웃' });
+
+    expect(main.queryByText(LOGOUT_FAILED_MESSAGE)).toBeNull();
   });
 
   // 권한: 미로그인

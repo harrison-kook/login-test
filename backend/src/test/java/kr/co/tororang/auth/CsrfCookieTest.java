@@ -21,7 +21,7 @@ import kr.co.tororang.support.LoginSessions;
 /**
  * CSRF 는 SPA 방식(결정 20261218-auth-session, 20261218-auth-login-hardening).
  * XSRF-TOKEN 쿠키는 HttpOnly 가 아니고 모든 응답에서 내려오며, 쿠키 원값을 X-XSRF-TOKEN 헤더로 보내면 로그아웃된다.
- * 로그아웃 성공 응답 코드는 미결(20261218-auth-logout-response)이라 400 미만만 본다.
+ * 로그아웃 성공은 204(결정 20261218-auth-logout-relogin-fake).
  */
 @SpringBootTest(properties = { IntegrationTestSupport.KAKAO_ENABLED, IntegrationTestSupport.KAKAO_SECRET_EMPTY })
 @AutoConfigureMockMvc
@@ -60,7 +60,7 @@ class CsrfCookieTest extends IntegrationTestSupport {
                 .header("X-XSRF-TOKEN", xsrf.getValue()))
                 .andReturn();
 
-        assertThat(logout.getResponse().getStatus()).as("로그아웃 응답 상태").isLessThan(400);
+        assertThat(logout.getResponse().getStatus()).as("로그아웃 응답 상태").isEqualTo(204);
         assertThat(session.isInvalid()).as("세션 종료").isTrue();
     }
 }

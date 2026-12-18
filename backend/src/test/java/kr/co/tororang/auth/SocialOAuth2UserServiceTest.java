@@ -108,6 +108,63 @@ class SocialOAuth2UserServiceTest extends IntegrationTestSupport {
         assertThat(socialAccountRepository.findByProviderAndProviderUserId("kakao", "920005")).isEmpty();
     }
 
+    // 재로그인(결정 20261218-auth-logout-relogin-fake)
+    @Test
+    void 다시_로그인할_때_닉네임이_없어도_저장된_닉네임으로_로그인한다() {
+        SocialLoginPrincipal first = (SocialLoginPrincipal) serviceReturning(920006L, "저장된닉", null)
+                .loadUser(TestKakao.userRequest());
+
+        SocialLoginPrincipal again = (SocialLoginPrincipal) serviceReturning(920006L, null, null)
+                .loadUser(TestKakao.userRequest());
+
+        assertThat(again.memberId()).isEqualTo(first.memberId());
+        assertThat(again.nickname()).isEqualTo("저장된닉");
+    }
+
+    @Test
+    void 다시_로그인할_때_공급자_값이_달라도_로그인_주체는_가입_때_닉네임_이메일() {
+        SocialLoginPrincipal first = (SocialLoginPrincipal) serviceReturning(920007L, "가입닉", "join-920007@example.com")
+                .loadUser(TestKakao.userRequest());
+
+        SocialLoginPrincipal again = (SocialLoginPrincipal) serviceReturning(920007L, "바뀐닉", "new-920007@example.com")
+                .loadUser(TestKakao.userRequest());
+
+        assertThat(again.memberId()).isEqualTo(first.memberId());
+        assertThat(again.nickname()).isEqualTo("가입닉");
+        assertThat(again.email()).isEqualTo("join-920007@example.com");
+    }
+
+    @Test
+    void 첫_로그인인데_닉네임이_공백뿐이면_MISSING_REQUIRED_ATTRIBUTE_로_실패하고_회원을_만들지_않는다() {
+        SocialOAuth2UserService service = serviceReturning(920008L, "   ", null);
+
+        OAuth2AuthenticationException e = catchThrowableOfType(OAuth2AuthenticationException.class,
+                () -> service.loadUser(TestKakao.userRequest()));
+
+        assertThat(e).as("인증 실패").isNotNull();
+        assertThat(SocialLoginErrorCode.from(e)).isEqualTo(SocialLoginErrorCode.MISSING_REQUIRED_ATTRIBUTE);
+        assertThat(socialAccountRepository.findByProviderAndProviderUserId("kakao", "920008")).isEmpty();
+    }
+
+    @Test
+    void 카카오_응답에_id_가_없으면_PROVIDER_ERROR_로_실패한다() {
+        OAuth2UserService<OAuth2UserRequest, OAuth2User> noIdProvider = request -> {
+            java.util.Map<String, Object> attributes = TestKakao.attributes(920009L, "아이디없음", null);
+            attributes.remove("id");
+            attributes.put("connected_at", "2026-12-18T00:00:00Z");
+            return new org.springframework.security.oauth2.core.user.DefaultOAuth2User(
+                    java.util.List.of(), attributes, "connected_at");
+        };
+        SocialOAuth2UserService service =
+                new SocialOAuth2UserService(noIdProvider, new KakaoProfileMapper(), memberService);
+
+        OAuth2AuthenticationException e = catchThrowableOfType(OAuth2AuthenticationException.class,
+                () -> service.loadUser(TestKakao.userRequest()));
+
+        assertThat(e).as("인증 실패").isNotNull();
+        assertThat(SocialLoginErrorCode.from(e)).isEqualTo(SocialLoginErrorCode.PROVIDER_ERROR);
+    }
+
     // 오류: 공급자 사용자 정보 응답 오류
     @Test
     void 공급자_사용자_정보_조회가_실패하면_PROVIDER_ERROR_로_실패한다() {

@@ -22,7 +22,7 @@ import kr.co.tororang.support.LoginSessions;
 /**
  * AU1.3 로그아웃: POST /api/auth/logout, CSRF 토큰 필요, 우리 서비스 세션만 끝낸다(결정 20261218-auth-session).
  * CSRF 토큰은 쿠키 XSRF-TOKEN 값을 요청 헤더 X-XSRF-TOKEN 으로 보낸다.
- * 성공 응답의 상태 코드는 정하지 않았다(미결 20261218-auth-logout-response) — 오류가 아닌 것(400 미만)만 본다.
+ * 성공은 204 No Content, 미로그인이어도 CSRF 가 맞으면 204(결정 20261218-auth-logout-relogin-fake).
  */
 @SpringBootTest(properties = { IntegrationTestSupport.KAKAO_ENABLED, IntegrationTestSupport.KAKAO_SECRET_EMPTY })
 @AutoConfigureMockMvc
@@ -41,7 +41,7 @@ class LogoutApiTest extends IntegrationTestSupport {
 
         MvcResult result = mockMvc.perform(post(LOGOUT).session(session).with(csrf().asHeader())).andReturn();
 
-        assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isLessThan(400);
+        assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isEqualTo(204);
         assertThat(session.isInvalid()).as("세션 종료").isTrue();
     }
 
@@ -63,8 +63,22 @@ class LogoutApiTest extends IntegrationTestSupport {
                 .cookie(new Cookie("XSRF-TOKEN", XSRF_VALUE))
                 .header("X-XSRF-TOKEN", XSRF_VALUE)).andReturn();
 
-        assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isLessThan(400);
+        assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isEqualTo(204);
         assertThat(session.isInvalid()).as("세션 종료").isTrue();
+    }
+
+    // 경계: 미로그인 로그아웃(멱등)
+    @Test
+    void 미로그인이어도_CSRF_토큰이_맞으면_로그아웃은_204() throws Exception {
+        mockMvc.perform(post(LOGOUT)
+                .cookie(new Cookie("XSRF-TOKEN", XSRF_VALUE))
+                .header("X-XSRF-TOKEN", XSRF_VALUE))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void 미로그인이어도_CSRF_토큰이_없으면_403() throws Exception {
+        mockMvc.perform(post(LOGOUT)).andExpect(status().isForbidden());
     }
 
     // 권한(CSRF)

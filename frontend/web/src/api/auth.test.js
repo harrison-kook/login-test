@@ -92,18 +92,27 @@ describe('logout', () => {
   test('다른 쿠키가 함께 있어도 XSRF-TOKEN 값만 보낸다', async () => {
     setCookie('other=1');
     setCookie(`XSRF-TOKEN=${XSRF_VALUE}`);
-    fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 
     await logout();
 
     expect(requestOf(fetchMock).headers.get('X-XSRF-TOKEN')).toBe(XSRF_VALUE);
   });
 
-  test.each([200, 204])('성공 응답(%i)이면 정상 종료', async (status) => {
+  // 성공은 204 뿐(결정 20261218-auth-logout-relogin-fake)
+  test('성공 응답(204)이면 정상 종료', async () => {
     setCookie(`XSRF-TOKEN=${XSRF_VALUE}`);
-    fetchMock.mockResolvedValue(new Response(null, { status }));
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
 
     await expect(logout()).resolves.toBeUndefined();
+  });
+
+  test('204 가 아닌 응답(200)이면 예외', async () => {
+    setCookie(`XSRF-TOKEN=${XSRF_VALUE}`);
+    fetchMock.mockResolvedValue(new Response(null, { status: 200 }));
+
+    await expect(logout()).rejects.toBeTruthy();
+    expect(requestOf(fetchMock).url).toBe('/api/auth/logout');
   });
 
   test('응답 오류(403, CSRF 거부)면 예외', async () => {
@@ -112,5 +121,32 @@ describe('logout', () => {
 
     await expect(logout()).rejects.toBeTruthy();
     expect(requestOf(fetchMock).url).toBe('/api/auth/logout');
+  });
+
+  test('네트워크 오류면 예외', async () => {
+    setCookie(`XSRF-TOKEN=${XSRF_VALUE}`);
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    await expect(logout()).rejects.toBeTruthy();
+    expect(requestOf(fetchMock).url).toBe('/api/auth/logout');
+  });
+
+  // 경계: 쿠키 없음
+  test('XSRF-TOKEN 쿠키가 없으면 X-XSRF-TOKEN 헤더 없이 POST 를 보낸다', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+
+    await logout();
+
+    const req = requestOf(fetchMock);
+    expect(req.url).toBe('/api/auth/logout');
+    expect(req.method).toBe('POST');
+    expect(req.headers.has('X-XSRF-TOKEN')).toBe(false);
+  });
+
+  test('XSRF-TOKEN 쿠키가 없어 403 을 받으면 예외', async () => {
+    fetchMock.mockResolvedValue(new Response(null, { status: 403 }));
+
+    await expect(logout()).rejects.toBeTruthy();
+    expect(requestOf(fetchMock).headers.has('X-XSRF-TOKEN')).toBe(false);
   });
 });
