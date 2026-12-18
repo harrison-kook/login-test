@@ -35,3 +35,5 @@ backend 보안 설정(oauth2Login 성공·실패 처리, 세션, CSRF), `SocialC
 ## 후속(이번 MR 밖)
 
 - 5번(카카오 토큰 요청 인증 방식)을 실제 토큰 호출 빈이 카카오 형식(client_id 본문 전송, client_secret_post·none)으로 요청하는지 로컬 소켓으로 받아 확인하는 테스트는 다음 작업에서 더한다(QA 재확인 Nit 1, 2026-12-18). 지금은 ClientRegistration 설정값만 테스트로 고정되어 있다.
+
+- 사용자 정보 호출은 시간 제한을 넣으려고 `DefaultOAuth2UserService.setRestOperations`(RestTemplate, Spring 7 에서 제거 예정 API)를 쓴다. Spring Security 가 RestClient 판 사용자 정보 서비스를 주면 그것으로 바꾼다(QA 구현 리뷰 Nit 4, 2026-12-18).

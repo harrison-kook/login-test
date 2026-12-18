@@ -27,3 +27,8 @@ status: 미결
 ## 영향 받는 곳
 
 frontend LoginPage·HomePage·App
+
+## 후속으로 정함(PM 2026-12-18)
+
+- 3번(홈에서 /api/me 가 401 이 아닌 오류일 때)과 4번(로딩 중 표시)은 이번 PR 밖의 후속 작업이다. 지금은 아무것도 보이지 않는다.
+- 접근성 3가지(본문 바로가기, h1, 오류 문구 role=alert)는 이번 PR 에 넣는다(결정 20261218-auth-a11y-and-review-nits).
