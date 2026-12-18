@@ -8,7 +8,7 @@ status: 미결
 
 ## 확인할 것
 
-1. 오류 코드(ACCESS_DENIED, INVALID_STATE, PROVIDER_ERROR, MISSING_REQUIRED_ATTRIBUTE, UNKNOWN)마다 로그인 화면에 보여 줄 문구.
+1. 오류 코드(ACCESS_DENIED, INVALID_STATE, PROVIDER_ERROR, MISSING_REQUIRED_ATTRIBUTE, PROVIDER_DISABLED, UNKNOWN)마다 로그인 화면에 보여 줄 문구.
 
 ## 지금 상태
 
@@ -19,6 +19,7 @@ status: 미결
 - INVALID_STATE: 로그인 요청이 만료되었거나 올바르지 않습니다. 다시 시도해 주세요.
 - PROVIDER_ERROR: 카카오에서 응답을 받지 못했습니다. 잠시 후 다시 시도해 주세요.
 - MISSING_REQUIRED_ATTRIBUTE: 닉네임 제공에 동의해야 로그인할 수 있습니다.
+- PROVIDER_DISABLED: 지금은 카카오 로그인을 사용할 수 없습니다.
 - UNKNOWN: 로그인하지 못했습니다. 다시 시도해 주세요.
 
 ## 선택지
