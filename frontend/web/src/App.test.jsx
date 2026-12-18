@@ -66,3 +66,20 @@ describe('App 경로', () => {
     await waitFor(() => expect(navigate).toHaveBeenCalledWith('/login'));
   });
 });
+
+// 접근성(결정 20261218-auth-a11y-and-review-nits 3): 경로의 오류 코드 문구도 role=alert
+describe('App 경로 접근성', () => {
+  test('/login?error=<코드> 의 문구는 role=alert 로 보인다', () => {
+    visit('/login?error=PROVIDER_ERROR');
+    render(<App />);
+
+    expect(within(screen.getByRole('main')).getByRole('alert').textContent).toContain(ERROR_MESSAGES.PROVIDER_ERROR);
+  });
+
+  test('/login 에 오류 코드가 없으면 alert 가 없다', () => {
+    visit('/login');
+    render(<App />);
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});

@@ -114,3 +114,63 @@ describe('HomePage', () => {
     expect(screen.queryByRole('button', { name: '로그아웃' })).toBeNull();
   });
 });
+
+// 접근성(결정 20261218-auth-a11y-and-review-nits 1~3). 제목 글은 정하지 않아 확인하지 않는다.
+describe('HomePage 접근성(로그인 상태)', () => {
+  const SKIP_LINK = { name: '본문 바로가기' };
+
+  async function renderLoggedIn() {
+    fetchMe.mockResolvedValue(ME);
+    render(<HomePage />);
+    const main = await findMain();
+    await main.findByRole('button', { name: '로그아웃' });
+    return main;
+  }
+
+  test('Tab 한 번이면 첫 포커스가 본문 바로가기 링크다', async () => {
+    const user = userEvent.setup();
+    await renderLoggedIn();
+
+    await user.tab();
+
+    expect(document.activeElement).toBe(screen.getByRole('link', SKIP_LINK));
+  });
+
+  test.each([
+    ['Enter', async (user) => user.keyboard('{Enter}')],
+    ['클릭', async (user) => user.click(screen.getByRole('link', SKIP_LINK))],
+  ])('본문 바로가기를 %s 로 누르면 본문(main)으로 포커스가 간다', async (_how, press) => {
+    const user = userEvent.setup();
+    await renderLoggedIn();
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole('link', SKIP_LINK));
+
+    await press(user);
+
+    expect(screen.getByRole('main').contains(document.activeElement)).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(logout).not.toHaveBeenCalled();
+  });
+
+  test('level 1 제목이 정확히 하나 있다', async () => {
+    await renderLoggedIn();
+
+    expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
+  });
+
+  test('로그아웃 실패 문구는 role=alert 로 보인다', async () => {
+    const user = userEvent.setup();
+    logout.mockRejectedValue(new Error('403'));
+    const main = await renderLoggedIn();
+
+    await user.click(main.getByRole('button', { name: '로그아웃' }));
+
+    expect((await main.findByRole('alert')).textContent).toContain(LOGOUT_FAILED_MESSAGE);
+  });
+
+  test('로그아웃 전에는 alert 가 없다', async () => {
+    await renderLoggedIn();
+
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+});

@@ -70,6 +70,22 @@ class LogoutApiTest extends IntegrationTestSupport {
         assertThat(session.isInvalid()).as("세션 종료").isTrue();
     }
 
+    // 정상: 세션 쿠키 삭제(결정 20261218-auth-a11y-and-review-nits 5)
+    @Test
+    void 로그아웃_응답은_JSESSIONID_쿠키를_지운다() throws Exception {
+        MockHttpSession session = LoginSessions.loggedIn(208L, "쿠키삭제회원", null);
+
+        MvcResult result = mockMvc.perform(post(LOGOUT).session(session)
+                .cookie(new Cookie("JSESSIONID", session.getId()))
+                .cookie(new Cookie("XSRF-TOKEN", XSRF_VALUE))
+                .header("X-XSRF-TOKEN", XSRF_VALUE)).andReturn();
+
+        assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isEqualTo(204);
+        assertThat(result.getResponse().getHeaders("Set-Cookie"))
+                .as("JSESSIONID 를 지우는 Set-Cookie(Max-Age=0)")
+                .anySatisfy(header -> assertThat(header).startsWith("JSESSIONID=").contains("Max-Age=0"));
+    }
+
     // 경계: 미로그인 로그아웃(멱등)
     @Test
     void 미로그인이어도_CSRF_토큰이_맞으면_로그아웃은_204() throws Exception {
