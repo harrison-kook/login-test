@@ -20,8 +20,17 @@ dependencies {
     // 버전은 Spring Boot BOM 이 관리한다(직접 쓰지 않는다)
     implementation platform(org.springframework.boot.gradle.plugin.SpringBootPlugin.BOM_COORDINATES)
     implementation 'org.springframework.boot:spring-boot-starter-webmvc'
+    // AU1 간편로그인 (결정 20261218-auth-dependencies)
+    implementation 'org.springframework.boot:spring-boot-starter-security'
+    implementation 'org.springframework.boot:spring-boot-starter-oauth2-client'
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+    // BOM 밖이라 고정: 3.3.0 은 Spring Boot 4.2.0 으로 빌드된 판
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.3.0'
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'org.testcontainers:testcontainers-postgresql'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

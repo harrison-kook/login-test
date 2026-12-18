@@ -1,4 +1,4 @@
-// 예시 화면. 첫 화면을 만들면 바꾼다.
+// 경로별 화면: /login → LoginPage(쿼리 error 를 errorCode 로), 그 밖 → HomePage.
 export default function App() {
-  return <h1>간편 로그인</h1>;
+  throw new Error('구현 전');
 }
