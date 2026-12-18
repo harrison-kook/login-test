@@ -37,3 +37,5 @@ AU1 회원 처리(MemberService), member 테이블
 ## 해소
 
 결정 20261218-auth-logout-relogin-fake (PM 답변 2026-12-18).
+
+참고: 1차 카카오는 이메일을 요청하지 않으므로(결정 20261218-auth-kakao-scope-nickname-only) 1번의 "이메일 갱신"은 지금 해당하지 않는다.

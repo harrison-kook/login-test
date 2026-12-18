@@ -88,14 +88,14 @@ class ProviderReadTimeoutTest extends IntegrationTestSupport {
         return "http://127.0.0.1:" + silentServer.getLocalPort() + path;
     }
 
-    /** 카카오 설정과 같되 토큰·사용자 정보 주소만 응답하지 않는 로컬 소켓. 비밀값이 없으므로 인증 방식 none(결정 login-hardening 5). */
+    /** 카카오 설정과 같되 토큰·사용자 정보 주소만 응답하지 않는 로컬 소켓. 비밀값이 없으므로 인증 방식 none(결정 login-hardening 5), scope 는 profile_nickname 하나(결정 kakao-scope-nickname-only). */
     private ClientRegistration silentKakao() {
         return ClientRegistration.withRegistrationId("kakao")
                 .clientId(TestKakao.CLIENT_ID)
                 .clientAuthenticationMethod(ClientAuthenticationMethod.NONE)
                 .authorizationGrantType(AuthorizationGrantType.AUTHORIZATION_CODE)
                 .redirectUri(TestKakao.DEFAULT_REDIRECT_URI)
-                .scope("profile_nickname", "account_email")
+                .scope("profile_nickname")
                 .authorizationUri(TestKakao.AUTHORIZATION_URI)
                 .tokenUri(silentUri("/oauth/token"))
                 .userInfoUri(silentUri("/v2/user/me"))

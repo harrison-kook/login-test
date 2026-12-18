@@ -23,8 +23,11 @@ public final class SocialClientRegistrations {
     static final String KAKAO_AUTHORIZATION_URI = "https://kauth.kakao.com/oauth/authorize";
     static final String KAKAO_TOKEN_URI = "https://kauth.kakao.com/oauth/token";
     static final String KAKAO_USER_INFO_URI = "https://kapi.kakao.com/v2/user/me";
-    /** 닉네임(필수 동의), 이메일(선택 동의). 결정 20261218-auth-login-hardening 5. */
-    static final List<String> KAKAO_SCOPES = List.of("profile_nickname", "account_email");
+    /**
+     * 닉네임 하나만 요청한다. 이메일(account_email)은 요청하지 않아 카카오 회원의 email 은 늘 null 이다.
+     * 결정 20261218-auth-kakao-scope-nickname-only(결정 20261218-auth-login-hardening 5 의 scope 를 바꿈).
+     */
+    static final List<String> KAKAO_SCOPES = List.of("profile_nickname");
 
     /** local-fake 가짜 인가 화면(FakeOAuthProviderController). 같은 서버의 상대 경로다. */
     public static final String FAKE_AUTHORIZATION_PATH = "/api/fake-oauth/authorize";

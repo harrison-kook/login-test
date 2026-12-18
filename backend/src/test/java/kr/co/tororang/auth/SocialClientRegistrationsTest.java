@@ -104,12 +104,14 @@ class SocialClientRegistrationsTest {
         assertThat(kakao.getClientAuthenticationMethod()).isEqualTo(ClientAuthenticationMethod.NONE);
     }
 
+    // 결정 20261218-auth-kakao-scope-nickname-only: scope 는 profile_nickname 하나, account_email 은 요청하지 않는다.
     @Test
-    void 카카오_scope_는_profile_nickname_과_account_email() {
+    void 카카오_scope_는_profile_nickname_하나이고_account_email_은_요청하지_않는다() {
         ClientRegistration kakao = SocialClientRegistrations.build(
                 properties(TestKakao.CLIENT_ID, "", ""), false).getFirst();
 
-        assertThat(kakao.getScopes()).containsExactlyInAnyOrder("profile_nickname", "account_email");
+        assertThat(kakao.getScopes()).containsExactly("profile_nickname");
+        assertThat(kakao.getScopes()).doesNotContain("account_email");
     }
 
     // local-fake
