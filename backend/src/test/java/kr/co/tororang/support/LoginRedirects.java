@@ -36,6 +36,27 @@ public final class LoginRedirects {
         };
     }
 
+    /** 로그인 성공: 3xx 이고 Location 이 / (쿼리 없음) */
+    public static ResultMatcher redirectsToHome() {
+        return result -> {
+            assertThat(result.getResponse().getStatus()).as("응답 상태").isBetween(300, 399);
+            String location = result.getResponse().getHeader("Location");
+            assertThat(location).as("이동 주소(Location)").isNotNull();
+            URI uri = URI.create(location);
+            assertThat(uri.getPath()).as("이동 경로").isEqualTo("/");
+            assertThat(uri.getRawQuery()).as("이동 쿼리").isNull();
+        };
+    }
+
+    /** 이동 주소가 상대 경로이거나, 절대 주소면 호스트(포트 포함)가 요청 Host 와 같다. */
+    public static void assertRelativeOrSameHost(String location, String requestHost) {
+        assertThat(location).as("이동 주소(Location)").isNotNull();
+        URI uri = URI.create(location);
+        if (uri.isAbsolute() || uri.getRawAuthority() != null) {
+            assertThat(uri.getRawAuthority()).as("이동 주소의 호스트").isEqualTo(requestHost);
+        }
+    }
+
     /** 쿼리 파라미터(디코드한 값). 같은 이름이 여러 번이면 첫 값. */
     public static Map<String, String> queryParams(String location) {
         Map<String, String> params = new LinkedHashMap<>();

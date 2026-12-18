@@ -11,6 +11,7 @@ import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.security.oauth2.client.registration.ClientRegistration;
 import org.springframework.security.oauth2.core.AuthorizationGrantType;
+import org.springframework.security.oauth2.core.ClientAuthenticationMethod;
 
 import kr.co.tororang.support.TestKakao;
 
@@ -82,6 +83,33 @@ class SocialClientRegistrationsTest {
         assertThat(SocialClientRegistrations.build(properties(TestKakao.CLIENT_ID, "", "test-naver-client-id"), false))
                 .extracting(ClientRegistration::getRegistrationId)
                 .containsExactly("kakao");
+    }
+
+    // 카카오 클라이언트 인증 방식·scope(카카오 공개 문서 기준, 결정 20261218-auth-login-hardening)
+    @Test
+    void 카카오_secret_이_있으면_클라이언트_인증은_CLIENT_SECRET_POST() {
+        ClientRegistration kakao = SocialClientRegistrations.build(
+                properties(TestKakao.CLIENT_ID, "test-kakao-secret", ""), false).getFirst();
+
+        assertThat(kakao.getClientAuthenticationMethod()).isEqualTo(ClientAuthenticationMethod.CLIENT_SECRET_POST);
+    }
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    @ValueSource(strings = { " ", "   ", "\t" })
+    void 카카오_secret_이_없거나_공백이면_클라이언트_인증은_NONE(String secret) {
+        ClientRegistration kakao = SocialClientRegistrations.build(
+                properties(TestKakao.CLIENT_ID, secret, ""), false).getFirst();
+
+        assertThat(kakao.getClientAuthenticationMethod()).isEqualTo(ClientAuthenticationMethod.NONE);
+    }
+
+    @Test
+    void 카카오_scope_는_profile_nickname_과_account_email() {
+        ClientRegistration kakao = SocialClientRegistrations.build(
+                properties(TestKakao.CLIENT_ID, "", ""), false).getFirst();
+
+        assertThat(kakao.getScopes()).containsExactlyInAnyOrder("profile_nickname", "account_email");
     }
 
     // local-fake

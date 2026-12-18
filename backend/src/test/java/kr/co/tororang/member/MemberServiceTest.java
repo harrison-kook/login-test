@@ -145,7 +145,7 @@ class MemberServiceTest extends IntegrationTestSupport {
 
     // 경계: 같은 공급자 계정의 동시 첫 로그인
     @Test
-    void 같은_공급자_계정으로_동시에_처음_로그인해도_회원은_하나만_생긴다() throws Exception {
+    void 같은_공급자_계정으로_동시에_처음_로그인해도_회원은_하나만_생기고_두_요청_모두_그_회원으로_로그인된다() throws Exception {
         clock.set(T1);
         String nickname = "동시로그인-910007";
         SocialProfile profile = kakao("910007", nickname, null);
@@ -176,8 +176,12 @@ class MemberServiceTest extends IntegrationTestSupport {
             executor.shutdownNow();
         }
 
-        assertThat(results).as("적어도 한 요청은 로그인된다").anyMatch(Optional::isPresent);
         Stored stored = storedMemberOf("kakao", "910007");
+        // 유일 제약에 진 요청도 이미 만들어진 회원을 다시 찾아 그 회원으로 로그인된다(결정 20261218-auth-login-hardening)
+        assertThat(results).as("두 요청 모두 로그인된다").allMatch(Optional::isPresent);
+        assertThat(results).extracting(r -> r.orElseThrow().getId())
+                .as("두 요청의 회원")
+                .containsOnly(stored.memberId());
         List<Long> sameNicknameIds = tx.execute(status -> memberRepository.findAll().stream()
                 .filter(m -> nickname.equals(m.getNickname()))
                 .map(Member::getId)
