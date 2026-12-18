@@ -13,8 +13,9 @@ export async function fetchMe() {
 }
 
 /**
- * 로그아웃(POST /api/auth/logout). 쿠키 XSRF-TOKEN 값을 X-XSRF-TOKEN 헤더로 보낸다.
- * @throws 응답 오류
+ * 로그아웃(POST /api/auth/logout, 성공 204). 쿠키 XSRF-TOKEN 값을 X-XSRF-TOKEN 헤더로 보낸다.
+ * 쿠키가 없으면 헤더 없이 보낸다.
+ * @throws 204 가 아닌 응답(403 등)·네트워크 오류
  */
 export async function logout() {
   throw new Error('구현 전');

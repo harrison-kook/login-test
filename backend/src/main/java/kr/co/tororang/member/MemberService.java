@@ -24,7 +24,12 @@ public class MemberService {
         this.clock = clock;
     }
 
-    /** 로그인한 회원(새로 만들었으면 새 회원). 최근 로그인 일시를 지금으로 둔다. */
+    /**
+     * 로그인한 회원(새로 만들었으면 새 회원). 최근 로그인 일시를 지금으로 둔다.
+     * 재로그인은 닉네임·이메일을 바꾸지 않는다.
+     *
+     * @throws kr.co.tororang.auth.SocialLoginException 첫 로그인인데 닉네임이 없으면 MISSING_REQUIRED_ATTRIBUTE
+     */
     public Member loginOrRegister(SocialProfile profile) {
         throw new UnsupportedOperationException("구현 전");
     }

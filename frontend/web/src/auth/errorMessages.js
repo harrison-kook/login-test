@@ -9,6 +9,9 @@ export const ERROR_MESSAGES = Object.freeze({
   UNKNOWN: '로그인하지 못했습니다. 다시 시도해 주세요.',
 });
 
+/** 홈에서 로그아웃 요청이 실패했을 때 문구(결정 20261218-auth-logout-relogin-fake, 초안). */
+export const LOGOUT_FAILED_MESSAGE = '로그아웃하지 못했습니다. 다시 시도해 주세요.';
+
 /** 오류 코드의 문구. 모르는 코드면 UNKNOWN 문구, 코드가 없으면(null·빈 값) null. */
 export function messageFor(code) {
   throw new Error('구현 전');
