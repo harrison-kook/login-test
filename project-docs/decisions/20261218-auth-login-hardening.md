@@ -31,3 +31,7 @@ backend 보안 설정(oauth2Login 성공·실패 처리, 세션, CSRF), `SocialC
 ## 관련
 
 20261218-auth-oauth-flow, 20261218-auth-session, 20261218-auth-scope-member, 미결 20261218-auth-logout-response, 20261218-auth-local-fake-flow, 20261218-auth-relogin-profile-update
+
+## 후속(이번 MR 밖)
+
+- 5번(카카오 토큰 요청 인증 방식)을 실제 토큰 호출 빈이 카카오 형식(client_id 본문 전송, client_secret_post·none)으로 요청하는지 로컬 소켓으로 받아 확인하는 테스트는 다음 작업에서 더한다(QA 재확인 Nit 1, 2026-12-18). 지금은 ClientRegistration 설정값만 테스트로 고정되어 있다.
