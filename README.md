@@ -18,6 +18,8 @@
 | `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | 실행 시 필수 | 없음 | PostgreSQL 접속 |
 | `SPRING_PROFILES_ACTIVE` | 아니오 | 없음 | `local`·`local-fake`(로컬 전용, Swagger UI 켜짐). `local-fake`면 키 없이 가짜 공급자로 로그인 |
 
+실제 카카오 로그인 전 카카오 개발자 콘솔 설정(로그인 Redirect URI, 동의항목, 오류 문구별 원인): [env.md 카카오 개발자 콘솔 설정](project-docs/guide/env.md#카카오-개발자-콘솔-설정)
+
 ## 인증 경로 (Spring Security 필터, OpenAPI 문서에 없음)
 | 메서드 | 경로 | 설명 | 응답 |
 |---|---|---|---|
