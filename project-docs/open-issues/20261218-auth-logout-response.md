@@ -3,7 +3,7 @@ title: 로그아웃 응답 상태 코드와 실패 때 화면
 date: 2026-12-18
 area: auth
 ids: [AU1.3]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -34,3 +34,7 @@ AU1.3, backend 보안 설정(logout), frontend HomePage·api/auth.js
 ## 옮겨 온 것
 
 4. 프런트에 `XSRF-TOKEN` 쿠키가 없을 때 로그아웃을 어떻게 하는가(미결 20261218-auth-csrf-cookie-issue 2번에서 옮김).
+
+## 해소
+
+결정 20261218-auth-logout-relogin-fake (PM 답변 2026-12-18).

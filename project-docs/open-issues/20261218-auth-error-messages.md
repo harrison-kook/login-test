@@ -21,6 +21,7 @@ status: 미결
 - MISSING_REQUIRED_ATTRIBUTE: 닉네임 제공에 동의해야 로그인할 수 있습니다.
 - PROVIDER_DISABLED: 지금은 카카오 로그인을 사용할 수 없습니다.
 - UNKNOWN: 로그인하지 못했습니다. 다시 시도해 주세요.
+- (홈) 로그아웃 실패: 로그아웃하지 못했습니다. 다시 시도해 주세요. — 결정 20261218-auth-logout-relogin-fake 2번, 상수 `LOGOUT_FAILED_MESSAGE`
 
 ## 선택지
 

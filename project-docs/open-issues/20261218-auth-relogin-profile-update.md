@@ -3,7 +3,7 @@ title: 다시 로그인할 때 닉네임·이메일을 공급자 값으로 바�
 date: 2026-12-18
 area: auth
 ids: [AU1, AU1.2]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -33,3 +33,7 @@ AU1 회원 처리(MemberService), member 테이블
 ## 일부 결정
 
 3번(동시 첫 로그인)은 결정 20261218-auth-login-hardening 8번으로 정했다(다시 조회해 로그인). 1·2번은 미결이다.
+
+## 해소
+
+결정 20261218-auth-logout-relogin-fake (PM 답변 2026-12-18).

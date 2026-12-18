@@ -3,7 +3,7 @@ title: 카카오 사용자 정보의 빈 닉네임·다른 위치의 닉네임·
 date: 2026-12-18
 area: auth
 ids: [AU1.2]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -30,3 +30,7 @@ status: 미결
 ## 영향 받는 곳
 
 AU1.2 KakaoProfileMapper, member.nickname
+
+## 해소
+
+결정 20261218-auth-logout-relogin-fake (PM 답변 2026-12-18).

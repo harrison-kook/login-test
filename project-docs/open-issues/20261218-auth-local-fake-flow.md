@@ -3,7 +3,7 @@ title: local-fake 가짜 공급자의 code 교환·사용자 정보와 성공 �
 date: 2026-12-18
 area: auth
 ids: [AU1, AU1.2]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -33,3 +33,7 @@ FakeOAuthProviderController, SocialClientRegistrations, local-fake 프로필
 ## 일부 결정
 
 2번(redirect_uri 검사)은 결정 20261218-auth-login-hardening 6번으로 정했다(다르면 400, Location 없음). 1·3번은 미결이다.
+
+## 해소
+
+결정 20261218-auth-logout-relogin-fake (PM 답변 2026-12-18).

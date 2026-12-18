@@ -21,7 +21,7 @@ resolves: []
 - `ACCESS_DENIED`: 사용자가 공급자 동의 화면에서 취소
 - `INVALID_STATE`: state 불일치·누락, 인가 요청을 찾을 수 없음(재사용·만료된 콜백 포함)
 - `PROVIDER_ERROR`: 공급자 토큰·사용자 정보 응답 오류, 시간 초과
-- `MISSING_REQUIRED_ATTRIBUTE`: 필수 항목(닉네임)을 받지 못함
+- `MISSING_REQUIRED_ATTRIBUTE`: 첫 로그인(가입) 때 필수 항목(닉네임)을 받지 못함
 - `PROVIDER_DISABLED`: 그 공급자의 키가 설정되지 않아 로그인이 꺼져 있음(결정 20261218-auth-oauth-flow)
 - `UNKNOWN`: 그 밖의 실패. 알 수 없는 코드가 오면 프런트도 이 문구를 쓴다.
 
