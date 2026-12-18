@@ -3,7 +3,7 @@ title: XSRF-TOKEN 쿠키를 어느 응답에서 주는가
 date: 2026-12-18
 area: auth
 ids: [AU1.3]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -28,3 +28,7 @@ status: 미결
 ## 영향 받는 곳
 
 AU1.3, backend 보안 설정(CSRF), frontend api/auth.js
+
+## 해소
+
+결정 20261218-auth-login-hardening (7번): SPA 방식, 모든 응답에서 쿠키. 2번(쿠키가 없을 때 프런트 동작)은 미결 20261218-auth-logout-response 로 옮겼다.

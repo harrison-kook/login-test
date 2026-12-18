@@ -29,3 +29,7 @@ status: 미결
 ## 영향 받는 곳
 
 AU1 회원 처리(MemberService), member 테이블
+
+## 일부 결정
+
+3번(동시 첫 로그인)은 결정 20261218-auth-login-hardening 8번으로 정했다(다시 조회해 로그인). 1·2번은 미결이다.

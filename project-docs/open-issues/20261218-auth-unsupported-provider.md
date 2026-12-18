@@ -3,7 +3,7 @@ title: 1차에 쓰지 않는 공급자(naver)·모르는 공급자 경로로 오
 date: 2026-12-18
 area: auth
 ids: [AU1, AU1.1]
-status: 미결
+status: 해소
 ---
 
 ## 확인할 것
@@ -29,3 +29,7 @@ status: 미결
 ## 영향 받는 곳
 
 AU1 보안 설정(oauth2Login), SocialLoginFailureHandler
+
+## 해소
+
+결정 20261218-auth-login-hardening (4번). 추천안(`/login?error`)과 달리 PM 이 404 로 정했다.

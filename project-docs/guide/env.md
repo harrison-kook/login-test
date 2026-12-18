@@ -18,5 +18,6 @@
 | `BACKEND_URL` | 아니오 | `http://localhost:8080` | 프런트 개발 서버(`npm run dev`)가 `/api`를 넘길 백엔드 주소 |
 
 ## 주의
+- 로컬 개발 브라우저는 Chrome·Edge·Firefox 를 쓴다. 세션 쿠키가 Secure 라서, http://localhost 에서 Safari 는 쿠키를 버릴 수 있다.
 - `KAKAO_REDIRECT_URI`·`NAVER_REDIRECT_URI`를 **사용자 환경변수로 넣으면** simplelogin 과 login-test 가 같은 값을 읽는다. 두 프로젝트의 콜백 경로가 다르므로(simplelogin `http://localhost:8080/login/oauth2/callback/{provider}`) 이 두 변수는 사용자 환경변수로 넣지 말고 기본값을 쓰거나, 띄우는 터미널에서만 준다.
 - 카카오·네이버 개발자 콘솔에는 위 콜백 URI 를 Redirect URI 로 등록해야 한다(simplelogin 콜백과 함께 등록할 수 있다).

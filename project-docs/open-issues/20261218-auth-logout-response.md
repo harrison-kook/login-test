@@ -30,3 +30,7 @@ status: 미결
 ## 영향 받는 곳
 
 AU1.3, backend 보안 설정(logout), frontend HomePage·api/auth.js
+
+## 옮겨 온 것
+
+4. 프런트에 `XSRF-TOKEN` 쿠키가 없을 때 로그아웃을 어떻게 하는가(미결 20261218-auth-csrf-cookie-issue 2번에서 옮김).

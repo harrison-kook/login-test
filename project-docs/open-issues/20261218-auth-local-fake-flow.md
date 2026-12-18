@@ -29,3 +29,7 @@ status: 미결
 ## 영향 받는 곳
 
 FakeOAuthProviderController, SocialClientRegistrations, local-fake 프로필
+
+## 일부 결정
+
+2번(redirect_uri 검사)은 결정 20261218-auth-login-hardening 6번으로 정했다(다르면 400, Location 없음). 1·3번은 미결이다.
