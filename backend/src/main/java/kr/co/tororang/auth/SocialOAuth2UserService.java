@@ -5,6 +5,7 @@ import org.springframework.security.oauth2.client.userinfo.OAuth2UserService;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 
+import kr.co.tororang.member.Member;
 import kr.co.tororang.member.MemberService;
 
 /**
@@ -27,6 +28,16 @@ public class SocialOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     /** @return SocialLoginPrincipal */
     @Override
     public OAuth2User loadUser(OAuth2UserRequest userRequest) throws OAuth2AuthenticationException {
-        throw new UnsupportedOperationException("구현 전");
+        String registrationId = userRequest.getClientRegistration().getRegistrationId();
+        OAuthProvider provider = OAuthProvider.fromRegistrationId(registrationId)
+                .orElseThrow(() -> new SocialLoginException(SocialLoginErrorCode.UNKNOWN));
+        if (provider != OAuthProvider.KAKAO) {
+            // 1차는 카카오만 연동한다(결정 20261218-auth-scope-member). 네이버 매핑은 2차(AU1.1).
+            throw new SocialLoginException(SocialLoginErrorCode.UNKNOWN);
+        }
+        OAuth2User providerUser = delegate.loadUser(userRequest);
+        SocialProfile profile = kakaoProfileMapper.map(providerUser.getAttributes());
+        Member member = memberService.loginOrRegister(profile);
+        return new SocialLoginPrincipal(member.getId(), member.getNickname(), member.getEmail(), provider);
     }
 }

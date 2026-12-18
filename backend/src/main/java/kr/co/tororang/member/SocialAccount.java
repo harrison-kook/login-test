@@ -38,7 +38,10 @@ public class SocialAccount {
     }
 
     public SocialAccount(Member member, String provider, String providerUserId, Instant linkedAt) {
-        throw new UnsupportedOperationException("구현 전");
+        this.member = member;
+        this.provider = provider;
+        this.providerUserId = providerUserId;
+        this.linkedAt = linkedAt;
     }
 
     public Long getId() {

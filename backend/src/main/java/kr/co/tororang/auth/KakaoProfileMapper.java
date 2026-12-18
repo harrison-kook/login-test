@@ -12,6 +12,29 @@ public class KakaoProfileMapper {
      * @throws SocialLoginException id 가 없으면 PROVIDER_ERROR
      */
     public SocialProfile map(Map<String, Object> attributes) {
-        throw new UnsupportedOperationException("구현 전");
+        Object id = attributes.get("id");
+        if (id == null || id.toString().isBlank()) {
+            throw new SocialLoginException(SocialLoginErrorCode.PROVIDER_ERROR);
+        }
+        Map<?, ?> account = childMap(attributes, "kakao_account");
+        Map<?, ?> profile = childMap(account, "profile");
+        String nickname = trimToNull(profile == null ? null : profile.get("nickname"));
+        String email = trimToNull(account == null ? null : account.get("email"));
+        return new SocialProfile(OAuthProvider.KAKAO, id.toString(), nickname, email);
+    }
+
+    private static Map<?, ?> childMap(Map<?, ?> parent, String key) {
+        if (parent == null) {
+            return null;
+        }
+        return parent.get(key) instanceof Map<?, ?> child ? child : null;
+    }
+
+    private static String trimToNull(Object value) {
+        if (!(value instanceof String text)) {
+            return null;
+        }
+        String trimmed = text.strip();
+        return trimmed.isEmpty() ? null : trimmed;
     }
 }

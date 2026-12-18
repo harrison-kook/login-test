@@ -14,5 +14,8 @@ export const LOGOUT_FAILED_MESSAGE = '로그아웃하지 못했습니다. 다시
 
 /** 오류 코드의 문구. 모르는 코드면 UNKNOWN 문구, 코드가 없으면(null·빈 값) null. */
 export function messageFor(code) {
-  throw new Error('구현 전');
+  if (!code) {
+    return null;
+  }
+  return Object.hasOwn(ERROR_MESSAGES, code) ? ERROR_MESSAGES[code] : ERROR_MESSAGES.UNKNOWN;
 }

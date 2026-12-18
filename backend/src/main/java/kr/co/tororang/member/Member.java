@@ -33,7 +33,10 @@ public class Member {
     }
 
     public Member(String nickname, String email, Instant createdAt) {
-        throw new UnsupportedOperationException("구현 전");
+        this.nickname = nickname;
+        this.email = email;
+        this.createdAt = createdAt;
+        this.lastLoginAt = createdAt;
     }
 
     public Long getId() {
@@ -58,6 +61,6 @@ public class Member {
 
     /** 최근 로그인 일시를 바꾼다. */
     public void recordLogin(Instant at) {
-        throw new UnsupportedOperationException("구현 전");
+        this.lastLoginAt = at;
     }
 }

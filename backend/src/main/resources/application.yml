@@ -2,6 +2,21 @@ spring:
   application:
     name: login-test
   # DB 접속은 환경변수 SPRING_DATASOURCE_URL / SPRING_DATASOURCE_USERNAME / SPRING_DATASOURCE_PASSWORD 로 준다(project-docs/guide/env.md).
+  jpa:
+    # 앱이 스키마를 만들거나 바꾸지 않는다. 스키마는 project-docs/db 스크립트를 사람이 실행한다(결정 20261218-auth-db).
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+
+# 로그인 상태는 서버 세션: 쿠키 HttpOnly·Secure·SameSite=Lax, 만료 30분(결정 20261218-auth-session)
+server:
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        secure: true
+        same-site: lax
 
 # 공급자 키: simplelogin 과 같은 환경변수 이름. 값은 넣지 않는다(결정 20261218-auth-oauth-flow).
 app:
@@ -14,3 +29,22 @@ app:
       client-id: ${NAVER_CLIENT_ID:}
       client-secret: ${NAVER_CLIENT_SECRET:}
       redirect-uri: ${NAVER_REDIRECT_URI:http://localhost:5173/api/auth/oauth2/callback/naver}
+
+# API 문서·Swagger UI 는 기본(운영) 프로필에서 끈다(결정 20261218-auth-api-docs-profile)
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+---
+# local(실제 키)·local-fake(가짜 공급자) 프로필에서만 API 문서·Swagger UI 를 켠다
+spring:
+  config:
+    activate:
+      on-profile: local | local-fake
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

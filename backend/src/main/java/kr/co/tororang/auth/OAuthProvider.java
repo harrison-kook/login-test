@@ -1,5 +1,6 @@
 package kr.co.tororang.auth;
 
+import java.util.Arrays;
 import java.util.Optional;
 
 /**
@@ -22,6 +23,6 @@ public enum OAuthProvider {
 
     /** registrationId(예: "kakao")로 공급자를 찾는다. 없으면 빈 값. */
     public static Optional<OAuthProvider> fromRegistrationId(String registrationId) {
-        throw new UnsupportedOperationException("구현 전");
+        return Arrays.stream(values()).filter(p -> p.registrationId.equals(registrationId)).findFirst();
     }
 }

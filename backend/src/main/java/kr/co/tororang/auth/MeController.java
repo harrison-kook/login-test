@@ -10,6 +10,6 @@ public class MeController {
 
     @GetMapping("/api/me")
     public MeResponse me(@AuthenticationPrincipal SocialLoginPrincipal principal) {
-        throw new UnsupportedOperationException("구현 전");
+        return new MeResponse(principal.memberId(), principal.nickname(), principal.email());
     }
 }
