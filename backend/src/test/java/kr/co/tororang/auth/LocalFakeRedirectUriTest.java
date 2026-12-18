@@ -31,6 +31,9 @@ class LocalFakeRedirectUriTest extends IntegrationTestSupport {
             "https://evil.example/api/auth/oauth2/callback/kakao",
             "http://localhost:5173/api/auth/oauth2/callback/naver",
             "http://localhost:5173/somewhere-else",
+            // 호스트·포트만 다른 값: 설정값과 정확히 같은지 비교한다
+            "http://127.0.0.1:5173/api/auth/oauth2/callback/kakao",
+            "http://localhost:5174/api/auth/oauth2/callback/kakao",
     })
     void 설정된_콜백_URI_와_다른_redirect_uri_면_400_이고_이동하지_않는다(String redirectUri) throws Exception {
         mockMvc.perform(get("/api/fake-oauth/authorize")

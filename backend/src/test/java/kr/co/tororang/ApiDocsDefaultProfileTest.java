@@ -27,14 +27,16 @@ class ApiDocsDefaultProfileTest extends IntegrationTestSupport {
     MockMvc mockMvc;
 
     @ParameterizedTest
-    @ValueSource(strings = { "/v3/api-docs", "/swagger-ui.html", "/swagger-ui/index.html" })
+    @ValueSource(strings = { "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config",
+            "/swagger-ui.html", "/swagger-ui/index.html" })
     void 로그인한_세션이어도_문서_경로는_404(String path) throws Exception {
         mockMvc.perform(get(path).session(LoginSessions.loggedIn(501L, "문서회원", null)))
                 .andExpect(status().isNotFound());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "/v3/api-docs", "/swagger-ui.html", "/swagger-ui/index.html" })
+    @ValueSource(strings = { "/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/swagger-config",
+            "/swagger-ui.html", "/swagger-ui/index.html" })
     void 미로그인이면_문서를_내주지_않는다(String path) throws Exception {
         MvcResult result = mockMvc.perform(get(path)).andReturn();
 
