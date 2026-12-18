@@ -7,6 +7,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.net.SocketTimeoutException;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
@@ -26,6 +27,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.web.client.ResourceAccessException;
 
 import kr.co.tororang.support.IntegrationTestSupport;
 import kr.co.tororang.support.LoginRedirects;
@@ -223,6 +225,33 @@ class KakaoLoginCallbackTest extends IntegrationTestSupport {
                 new OAuth2AuthenticationException(new OAuth2Error("invalid_user_info_response")));
 
         ResultActions callback = loginThroughCallback(null, "fake-code-930007")
+                .andExpect(LoginRedirects.redirectsToLoginError(SocialLoginErrorCode.PROVIDER_ERROR));
+
+        mockMvc.perform(get("/api/me").session(sessionOf(callback))).andExpect(status().isUnauthorized());
+    }
+
+    // 오류: 공급자 호출 시간 초과(결정 20261218-auth-provider-timeout). 경계 클라이언트가 시간 초과를
+    // Spring 표준 오류(원인 SocketTimeoutException)로 바꿔 던지는 것을 테스트 더블로 흉내 낸다.
+    @Test
+    void 토큰_호출이_시간_초과되면_PROVIDER_ERROR_이고_로그인되지_않는다() throws Exception {
+        when(tokenClient.getTokenResponse(any())).thenThrow(new OAuth2AuthorizationException(
+                new OAuth2Error("invalid_token_response"),
+                new ResourceAccessException("I/O error", new SocketTimeoutException("Read timed out"))));
+
+        ResultActions callback = loginThroughCallback(null, "fake-code-930014")
+                .andExpect(LoginRedirects.redirectsToLoginError(SocialLoginErrorCode.PROVIDER_ERROR));
+
+        mockMvc.perform(get("/api/me").session(sessionOf(callback))).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void 사용자_정보_호출이_시간_초과되면_PROVIDER_ERROR_이고_로그인되지_않는다() throws Exception {
+        providerGivesToken();
+        when(userInfoClient.loadUser(any())).thenThrow(new OAuth2AuthenticationException(
+                new OAuth2Error("invalid_user_info_response"),
+                new ResourceAccessException("I/O error", new SocketTimeoutException("Read timed out"))));
+
+        ResultActions callback = loginThroughCallback(null, "fake-code-930015")
                 .andExpect(LoginRedirects.redirectsToLoginError(SocialLoginErrorCode.PROVIDER_ERROR));
 
         mockMvc.perform(get("/api/me").session(sessionOf(callback))).andExpect(status().isUnauthorized());

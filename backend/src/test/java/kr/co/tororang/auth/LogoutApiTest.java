@@ -1,7 +1,6 @@
 package kr.co.tororang.auth;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -39,7 +38,9 @@ class LogoutApiTest extends IntegrationTestSupport {
     void CSRF_토큰이_있는_POST_로그아웃은_세션을_끝낸다() throws Exception {
         MockHttpSession session = LoginSessions.loggedIn(201L, "로그아웃회원", null);
 
-        MvcResult result = mockMvc.perform(post(LOGOUT).session(session).with(csrf().asHeader())).andReturn();
+        MvcResult result = mockMvc.perform(post(LOGOUT).session(session)
+                .cookie(new Cookie("XSRF-TOKEN", XSRF_VALUE))
+                .header("X-XSRF-TOKEN", XSRF_VALUE)).andReturn();
 
         assertThat(result.getResponse().getStatus()).as("로그아웃 응답 상태").isEqualTo(204);
         assertThat(session.isInvalid()).as("세션 종료").isTrue();
@@ -50,7 +51,9 @@ class LogoutApiTest extends IntegrationTestSupport {
         MockHttpSession session = LoginSessions.loggedIn(202L, "로그아웃회원2", null);
         mockMvc.perform(get("/api/me").session(session)).andExpect(status().isOk());
 
-        mockMvc.perform(post(LOGOUT).session(session).with(csrf().asHeader()));
+        mockMvc.perform(post(LOGOUT).session(session)
+                .cookie(new Cookie("XSRF-TOKEN", XSRF_VALUE))
+                .header("X-XSRF-TOKEN", XSRF_VALUE));
 
         mockMvc.perform(get("/api/me").session(session)).andExpect(status().isUnauthorized());
     }

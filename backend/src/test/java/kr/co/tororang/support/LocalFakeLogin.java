@@ -6,11 +6,14 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.net.URI;
+import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
 
 import org.hamcrest.Matchers;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /**
  * local-fake 로그인 전 과정(결정 20261218-auth-oauth-flow, 20261218-auth-logout-relogin-fake):
@@ -26,10 +29,32 @@ public final class LocalFakeLogin {
     private LocalFakeLogin() {
     }
 
-    /** 같은 서버 안의 이동 주소를 MockMvc 요청 경로(경로+쿼리)로 바꾼다. */
-    private static String pathAndQuery(String location) {
+    /**
+     * 같은 서버 안의 이동 주소를 따라가는 GET 요청(경로 + 쿼리 파라미터). 브라우저처럼 쿼리 값은 한 번만 디코드한다.
+     * raw 쿼리를 get(String) 에 그대로 넘기면 %xx 가 다시 인코딩되므로(이중 인코딩) 파라미터로 나눠 넘긴다.
+     * 호스트는 보지 않는다(경로와 쿼리만 따라간다).
+     */
+    static MockHttpServletRequestBuilder follow(String location) {
         URI uri = URI.create(location);
-        return uri.getRawQuery() == null ? uri.getRawPath() : uri.getRawPath() + "?" + uri.getRawQuery();
+        MockHttpServletRequestBuilder request = get(uri.getPath());
+        String rawQuery = uri.getRawQuery();
+        if (rawQuery == null || rawQuery.isEmpty()) {
+            return request;
+        }
+        for (String pair : rawQuery.split("&")) {
+            if (pair.isEmpty()) {
+                continue;
+            }
+            int eq = pair.indexOf('=');
+            String name = decode(eq < 0 ? pair : pair.substring(0, eq));
+            String value = eq < 0 ? "" : decode(pair.substring(eq + 1));
+            request.param(name, value);
+        }
+        return request;
+    }
+
+    private static String decode(String value) {
+        return URLDecoder.decode(value, StandardCharsets.UTF_8);
     }
 
     /** 전 과정을 거쳐 로그인한 세션. 각 단계의 이동을 확인한다. */
@@ -40,12 +65,12 @@ public final class LocalFakeLogin {
         String authorize = start.getResponse().getHeader("Location");
         assertThat(URI.create(authorize).getPath()).as("가짜 인가 화면 경로").isEqualTo(FAKE_AUTHORIZE_PATH);
 
-        MvcResult authorized = mockMvc.perform(get(pathAndQuery(authorize)).session(session))
+        MvcResult authorized = mockMvc.perform(follow(authorize).session(session))
                 .andExpect(status().is3xxRedirection()).andReturn();
         String callback = authorized.getResponse().getHeader("Location");
         assertThat(URI.create(callback).getPath()).as("콜백 경로").isEqualTo("/api/auth/oauth2/callback/kakao");
 
-        MvcResult loggedIn = mockMvc.perform(get(pathAndQuery(callback)).session(session))
+        MvcResult loggedIn = mockMvc.perform(follow(callback).session(session))
                 .andExpect(LoginRedirects.redirectsToHome())
                 .andReturn();
         return (MockHttpSession) loggedIn.getRequest().getSession(false);
