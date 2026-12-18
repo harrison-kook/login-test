@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,7 @@ import kr.co.tororang.support.TestKakao;
  * 사용자 정보 호출(SocialUserInfoClient)에 실제로 적용되는지 본다. 기본 프로필(local-fake 아님).
  * 공급자 자리에는 연결은 받지만 응답하지 않는 로컬 소켓(JDK ServerSocket)을 둔다. 실제 공급자에 붙지 않는다.
  * app.oauth.http.read-timeout 을 300ms 로 주고, 기본값(10초)보다 훨씬 짧은 5초 안에 공급자 오류로 끝나야 한다.
+ * 소켓에 닿기 전에 실패하는 경우와 구분하려고, 로컬 소켓이 연결을 받았는지와 걸린 시간이 300ms 이상인지도 본다.
  * 오류는 Spring 표준 코드(토큰 invalid_token_response, 사용자 정보 invalid_user_info_response)로,
  * 결정 20261218-auth-screens-errors 대로 PROVIDER_ERROR 가 된다(SocialLoginErrorCodeTest).
  */
@@ -46,6 +48,7 @@ import kr.co.tororang.support.TestKakao;
 class ProviderReadTimeoutTest extends IntegrationTestSupport {
 
     private static final Duration LIMIT = Duration.ofSeconds(5);
+    private static final Duration READ_TIMEOUT = Duration.ofMillis(300);
 
     @Autowired
     SocialAccessTokenResponseClient tokenClient;
@@ -121,18 +124,36 @@ class ProviderReadTimeoutTest extends IntegrationTestSupport {
         return new OAuth2UserRequest(registration, token);
     }
 
+    /** 호출 결과(던진 예외)와 걸린 시간 */
+    private record Timed(Throwable thrown, Duration elapsed) {
+    }
+
+    /** 호출을 LIMIT 안에 끝나게 하고, 던진 예외와 걸린 시간을 잰다. */
+    private static Timed callWithin(ThrowingCallable call) {
+        return assertTimeoutPreemptively(LIMIT, () -> {
+            long start = System.nanoTime();
+            Throwable thrown = catchThrowable(call);
+            return new Timed(thrown, Duration.ofNanos(System.nanoTime() - start));
+        }, "기본값(10초)이 아니라 설정한 read-timeout(300ms)이 적용돼 5초 안에 끝나야 한다");
+    }
+
+    /** 실제로 공급자 자리(로컬 소켓)에 연결해 응답을 기다리다 끝났는지 본다. */
+    private void assertWaitedOnProvider(Timed timed) {
+        assertThat(timed.elapsed()).as("호출에 걸린 시간(응답 대기 시간 제한 이상)").isGreaterThanOrEqualTo(READ_TIMEOUT);
+        assertThat(accepted).as("공급자 소켓에 연결했다").isNotEmpty();
+    }
+
     // 오류·경계: 토큰 호출이 응답 대기 시간을 넘김
     @Test
     void 토큰_호출이_응답하지_않으면_설정한_시간_안에_invalid_token_response_로_끝난다() {
         ClientRegistration registration = silentKakao();
 
-        Throwable thrown = assertTimeoutPreemptively(LIMIT,
-                () -> catchThrowable(() -> tokenClient.getTokenResponse(grantRequest(registration))),
-                "app.oauth.http.read-timeout(300ms) 안에 끝나야 한다");
+        Timed timed = callWithin(() -> tokenClient.getTokenResponse(grantRequest(registration)));
 
-        assertThat(thrown).as("토큰 호출 시간 초과 예외").isInstanceOf(OAuth2AuthorizationException.class);
-        assertThat(((OAuth2AuthorizationException) thrown).getError().getErrorCode())
+        assertThat(timed.thrown()).as("토큰 호출 시간 초과 예외").isInstanceOf(OAuth2AuthorizationException.class);
+        assertThat(((OAuth2AuthorizationException) timed.thrown()).getError().getErrorCode())
                 .as("오류 코드").isEqualTo("invalid_token_response");
+        assertWaitedOnProvider(timed);
     }
 
     // 오류·경계: 사용자 정보 호출이 응답 대기 시간을 넘김
@@ -140,12 +161,11 @@ class ProviderReadTimeoutTest extends IntegrationTestSupport {
     void 사용자_정보_호출이_응답하지_않으면_설정한_시간_안에_invalid_user_info_response_로_끝난다() {
         ClientRegistration registration = silentKakao();
 
-        Throwable thrown = assertTimeoutPreemptively(LIMIT,
-                () -> catchThrowable(() -> userInfoClient.loadUser(userRequest(registration))),
-                "app.oauth.http.read-timeout(300ms) 안에 끝나야 한다");
+        Timed timed = callWithin(() -> userInfoClient.loadUser(userRequest(registration)));
 
-        assertThat(thrown).as("사용자 정보 호출 시간 초과 예외").isInstanceOf(OAuth2AuthenticationException.class);
-        assertThat(((OAuth2AuthenticationException) thrown).getError().getErrorCode())
+        assertThat(timed.thrown()).as("사용자 정보 호출 시간 초과 예외").isInstanceOf(OAuth2AuthenticationException.class);
+        assertThat(((OAuth2AuthenticationException) timed.thrown()).getError().getErrorCode())
                 .as("오류 코드").isEqualTo("invalid_user_info_response");
+        assertWaitedOnProvider(timed);
     }
 }
