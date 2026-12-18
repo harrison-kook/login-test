@@ -15,6 +15,8 @@
 | `SPRING_DATASOURCE_URL` | 실행 시 필수 | 없음 | PostgreSQL JDBC URL (Spring Boot 표준 변수) |
 | `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | 실행 시 필수 | 없음 | DB 계정 (Spring Boot 표준 변수) |
 | `SPRING_PROFILES_ACTIVE` | 아니오 | 없음 | `local`: 로컬 개발(실제 키 사용). `local-fake`: 카카오 키 없이 가짜 공급자로 로그인. 두 프로필에서만 Swagger UI(`/swagger-ui.html`)·`/v3/api-docs`가 켜진다(로컬 개발 전용) |
+| `APP_OAUTH_HTTP_CONNECT_TIMEOUT` | 아니오 | `5s` | 공급자(카카오) 토큰·사용자 정보 호출의 연결 시간 제한 |
+| `APP_OAUTH_HTTP_READ_TIMEOUT` | 아니오 | `10s` | 공급자 호출의 응답 대기 시간 제한. 넘기면 로그인 화면에 `PROVIDER_ERROR` |
 | `BACKEND_URL` | 아니오 | `http://localhost:8080` | 프런트 개발 서버(`npm run dev`)가 `/api`를 넘길 백엔드 주소 |
 
 ## 주의
