@@ -50,5 +50,6 @@
 | 테스트 작성·완료 판단(TDD) | [project-docs/guide/tdd.md](project-docs/guide/tdd.md) |
 | 테스트·구현 역할(에이전트·역할 세션), Claude 요청 예시 | [project-docs/guide/dev-workflow.md](project-docs/guide/dev-workflow.md) |
 | 팀원 개인 설정(플러그인·MR(PR) 도구·역할 세션) | [project-docs/guide/team-setup.md](project-docs/guide/team-setup.md) |
+| 환경변수(공급자 키·DB·프로필) 설정·확인 | [project-docs/guide/env.md](project-docs/guide/env.md) |
 | 기능을 만들거나 고치기 전(관련 결정 확인), 결정·미결 기록 | [project-docs/decisions/README.md](project-docs/decisions/README.md), `record-decision` 스킬 |
 | 반복 절차 | 스킬 `/team-tdd:<이름>`: `new-feature`, `write-spec-tests`, `implement-to-tests`, `record-decision`, `compare-screens`(화면 대조), `db-script`(DB 스크립트, 실행은 사람), `review-mr`, `write-mr-description`, `after-merge`, `sync-with-main` |

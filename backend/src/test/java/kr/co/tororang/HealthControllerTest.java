@@ -10,10 +10,12 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 
-/** 예시 테스트: 골격이 빌드·테스트되는지 확인한다. */
-@SpringBootTest
+import kr.co.tororang.support.IntegrationTestSupport;
+
+/** 서버 상태. 보안이 켜진 뒤에도 인증 없이 열린다(결정 20261218-auth-screens-errors). */
+@SpringBootTest(properties = { IntegrationTestSupport.KAKAO_ENABLED, IntegrationTestSupport.KAKAO_SECRET_EMPTY })
 @AutoConfigureMockMvc
-class HealthControllerTest {
+class HealthControllerTest extends IntegrationTestSupport {
 
     @Autowired
     MockMvc mockMvc;

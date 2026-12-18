@@ -1,0 +1,14 @@
+/* 본문 바로가기: 평소에는 화면 밖에 두고 키보드 포커스를 받으면 보인다(결정 20261218-auth-a11y-and-review-nits 1). */
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 0;
+  padding: 8px 12px;
+  background: #ffffff;
+  color: #000000;
+  z-index: 1000;
+}
+
+.skip-link:focus {
+  top: 0;
+}
