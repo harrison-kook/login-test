@@ -13,7 +13,7 @@
 
 | 이름 | 필수 | 기본값 | 설명 |
 |---|---|---|---|
-| `KAKAO_CLIENT_ID` / `KAKAO_CLIENT_SECRET` / `KAKAO_REDIRECT_URI` | 카카오 로그인 사용 시 `KAKAO_CLIENT_ID` 필수 | 빈 값 / 빈 값 / `http://localhost:5173/api/auth/oauth2/callback/kakao` | ID 가 비면 카카오 로그인이 꺼진다. Secret 은 선택 |
+| `KAKAO_CLIENT_ID` / `KAKAO_CLIENT_SECRET` / `KAKAO_REDIRECT_URI` | 카카오 로그인 사용 시 `KAKAO_CLIENT_ID` 필수 | 빈 값 / 빈 값 / `http://localhost:5173/api/auth/oauth2/callback/kakao` | ID 가 비면 카카오 로그인이 꺼진다. Secret 은 선택. 카카오 콘솔 동의 항목에 닉네임을 설정한다(scope 는 `profile_nickname` 하나) |
 | `NAVER_CLIENT_ID` / `NAVER_CLIENT_SECRET` / `NAVER_REDIRECT_URI` | 네이버 로그인 사용 시 필수(2차) | 빈 값 / 빈 값 / `http://localhost:5173/api/auth/oauth2/callback/naver` | 1차에는 쓰지 않는다 |
 | `SPRING_DATASOURCE_URL` / `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | 실행 시 필수 | 없음 | PostgreSQL 접속 |
 | `SPRING_PROFILES_ACTIVE` | 아니오 | 없음 | `local`·`local-fake`(로컬 전용, Swagger UI 켜짐). `local-fake`면 키 없이 가짜 공급자로 로그인 |

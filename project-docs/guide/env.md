@@ -26,3 +26,4 @@
 - 로컬 개발 브라우저는 Chrome·Edge·Firefox 를 쓴다. 세션 쿠키가 Secure 라서, http://localhost 에서 Safari 는 쿠키를 버릴 수 있다.
 - `KAKAO_REDIRECT_URI`·`NAVER_REDIRECT_URI`를 **사용자 환경변수로 넣으면** simplelogin 과 login-test 가 같은 값을 읽는다. 두 프로젝트의 콜백 경로가 다르므로(simplelogin `http://localhost:8080/login/oauth2/callback/{provider}`) 이 두 변수는 사용자 환경변수로 넣지 말고 기본값을 쓰거나, 띄우는 터미널에서만 준다.
 - 카카오·네이버 개발자 콘솔에는 위 콜백 URI 를 Redirect URI 로 등록해야 한다(simplelogin 콜백과 함께 등록할 수 있다).
+- 카카오 콘솔 동의 항목에 닉네임(`profile_nickname`)을 설정한다(필수). 앱은 scope 로 `profile_nickname` 하나만 요청한다. 콘솔에 설정하지 않은 항목을 요청하면 카카오가 인가 화면에서 거절한다(결정 20261218-auth-kakao-scope-nickname-only).
