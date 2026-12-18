@@ -20,6 +20,12 @@ status: 미결
 
 없음(결정 필요)
 
+## 추천(PM 확인 전, 2026-12-18 지휘 세션 작성)
+
+1. 1차의 naver 는 키가 없는 공급자와 같게 `/login?error=PROVIDER_DISABLED`.
+2. 모르는 공급자는 `/login?error=UNKNOWN`(사용자가 주소를 잘못 친 경우에도 로그인 화면으로 돌아오게).
+3. state 가 없으면 `error=access_denied`가 있어도 INVALID_STATE(우리가 보낸 인가 요청인지 확인할 수 없는 콜백은 믿지 않는다. Spring Security 기본 동작과 같다).
+
 ## 영향 받는 곳
 
 AU1 보안 설정(oauth2Login), SocialLoginFailureHandler

@@ -3,7 +3,7 @@ title: 간편로그인에 승인된 백엔드 의존성 목록(프런트 추가 
 date: 2026-12-18
 area: auth
 ids: [AU1]
-status: 확정
+status: 폐기됨
 replaces: []
 resolves: []
 ---

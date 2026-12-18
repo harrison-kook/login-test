@@ -20,6 +20,12 @@ status: 미결
 
 없음(결정 필요)
 
+## 추천(PM 확인 전, 2026-12-18 지휘 세션 작성)
+
+1. code 교환과 사용자 정보 조회는 앱 안의 가짜 구현(공급자 경계 자리)이 네트워크 없이 처리한다. 가짜 사용자는 하나로 고정한다: 공급자 사용자 ID `local-fake-1`, 닉네임 `로컬 사용자`, 이메일 없음.
+2. 가짜 인가 화면은 `redirect_uri`가 이 앱의 카카오 콜백 경로(`/api/auth/oauth2/callback/kakao`)로 끝날 때만 돌려보내고, 아니면 400(열린 리다이렉트 방지).
+3. local-fake 이면 `KAKAO_CLIENT_ID`가 있어도 항상 가짜 공급자를 쓴다(로컬 시험 중 실제 카카오를 부르지 않게).
+
 ## 영향 받는 곳
 
 FakeOAuthProviderController, SocialClientRegistrations, local-fake 프로필

@@ -14,7 +14,7 @@
 | `NAVER_REDIRECT_URI` | 아니오 | `http://localhost:5173/api/auth/oauth2/callback/naver` | 네이버 콜백 URI(2차) |
 | `SPRING_DATASOURCE_URL` | 실행 시 필수 | 없음 | PostgreSQL JDBC URL (Spring Boot 표준 변수) |
 | `SPRING_DATASOURCE_USERNAME` / `SPRING_DATASOURCE_PASSWORD` | 실행 시 필수 | 없음 | DB 계정 (Spring Boot 표준 변수) |
-| `SPRING_PROFILES_ACTIVE` | 아니오 | 없음 | `local-fake`로 띄우면 카카오 키 없이 가짜 공급자로 로그인한다(로컬 개발 전용) |
+| `SPRING_PROFILES_ACTIVE` | 아니오 | 없음 | `local`: 로컬 개발(실제 키 사용). `local-fake`: 카카오 키 없이 가짜 공급자로 로그인. 두 프로필에서만 Swagger UI(`/swagger-ui.html`)·`/v3/api-docs`가 켜진다(로컬 개발 전용) |
 | `BACKEND_URL` | 아니오 | `http://localhost:8080` | 프런트 개발 서버(`npm run dev`)가 `/api`를 넘길 백엔드 주소 |
 
 ## 주의

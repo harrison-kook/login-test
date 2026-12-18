@@ -20,6 +20,11 @@ status: 미결
 - 모든 응답에서 토큰을 읽어 쿠키를 준다(Spring 문서의 SPA 예시).
 - `GET /api/me` 응답에서만 준다.
 
+## 추천(PM 확인 전, 2026-12-18 지휘 세션 작성)
+
+1. 모든 응답에서 CSRF 토큰을 읽어 `XSRF-TOKEN` 쿠키를 준다(Spring Security 문서의 SPA 예시). 그러면 /api/me 를 부른 뒤 항상 쿠키가 있다.
+2. 쿠키가 없으면 헤더 없이 보내고, 403 이면 로그아웃 실패와 같이 처리한다(미결 20261218-auth-logout-response 추천 3).
+
 ## 영향 받는 곳
 
 AU1.3, backend 보안 설정(CSRF), frontend api/auth.js
