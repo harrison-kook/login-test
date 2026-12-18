@@ -11,7 +11,7 @@ resolves: []
 ## 결정
 
 - 로그인 실패 로그(`SocialLoginFailureHandler`)에 지금의 provider 와 오류 코드(`SocialLoginErrorCode`)에 더해 다음 두 가지를 남긴다.
-  - Spring OAuth2 오류 코드(`OAuth2Error.errorCode`, 예 `invalid_token_response`). OAuth2 예외가 아니거나 오류가 없으면 `-`.
+  - Spring OAuth2 오류 코드(`OAuth2Error.errorCode`, 예 `invalid_token_response`). OAuth2 예외가 아니거나 오류가 없으면 `-`. 우리 쪽에서 판단한 실패(`SocialLoginException`)는 Spring OAuth2 예외를 상속하지만 OAuth2 오류 코드가 아니므로 `-`로 적는다(`error`에 이미 같은 코드가 있다).
   - 예외 클래스의 단순 이름(예 `OAuth2AuthenticationException`, `SocialLoginException`).
 - OAuth2 오류 코드는 영문자·숫자·`_`·`.`·`-`로만 된 64자 이하일 때만 그대로 남기고, 아니면 `invalid`로 남긴다. 공급자가 콜백 `error` 파라미터로 보낸 값이 오류 코드가 될 수 있어서, 줄바꿈이나 긴 값이 로그에 들어가지 않게 한다.
 - 예외 메시지·오류 설명(`description`)·오류 URI, 닉네임·이메일·공급자 사용자 ID·토큰·code·state 값은 여전히 남기지 않는다.
