@@ -1,5 +1,5 @@
 ---
-title: 카카오 scope 는 profile_nickname 하나, 이메일은 요청하지 않는다(member.email 은 늘 null)
+title: 카카오 scope 는 profile_nickname 하나, 이메일은 요청하지 않는다
 date: 2026-12-18
 area: auth
 ids: [AU1, AU1.2]
@@ -11,7 +11,7 @@ resolves: []
 ## 결정
 
 - 카카오 인가 요청의 scope 는 `profile_nickname` 하나다. `account_email`은 요청하지 않는다.
-- 그래서 카카오 회원의 `member.email`은 늘 null 이다. 사용자 정보 응답에서 이메일을 읽는 매핑(`kakao_account.email`)과 `member.email` 컬럼, `/api/me`의 `email`(없으면 null)은 그대로 둔다. DB·API 모양은 바뀌지 않는다.
+- `account_email`을 요청하지 않으므로 이메일을 받지 않는다. 사용자 정보 응답에 이메일이 들어오면 매퍼가 저장한다. 이메일을 읽는 매핑(`kakao_account.email`)과 `member.email` 컬럼, `/api/me`의 `email`(없으면 null)은 그대로 둔다. DB·API 모양은 바뀌지 않는다.
 - 이메일이 필요해지면 카카오 콘솔에서 이메일 동의 항목을 설정하는 일과 scope 에 `account_email`을 다시 넣는 일을 함께 하고, 새 결정으로 남긴다(후속).
 - 카카오 콘솔 동의 항목에는 닉네임(`profile_nickname`)을 설정해야 한다. scope 에 넣는 항목은 콘솔에 설정된 동의 항목이어야 한다.
 
