@@ -17,14 +17,14 @@ git config --global user.email "메일 주소"
 Claude Code 세션 시작 안내가 "git 설정 확인 필요"를 띄우면 이 단계를 한다. CI 에서 커밋하는 작업이 있으면 `GIT_AUTHOR_NAME`·`GIT_AUTHOR_EMAIL`·`GIT_COMMITTER_NAME`·`GIT_COMMITTER_EMAIL` 환경변수로 준다.
 
 ## 2. team-tdd 플러그인 설치
-플러그인이 공통 규칙·역할 hook·스킬을 준다. 마켓플레이스는 사내 Git 저장소다. **설치는 PC 마다 한 번 직접 한다** — 저장소의 `.claude/settings.json`만으로는 설치되지 않는다(대화형 세션의 "신뢰" 확인 뒤 안내만 나오고, `claude -p`·IDE·다른 도구가 띄운 작업 세션에서는 그 안내도 없다).
+플러그인이 공통 규칙·역할 hook·스킬을 준다. 마켓플레이스는 표준 저장소(GitHub 공개 저장소 `harrison-kook/ai-team-standard`)다. **설치는 PC 마다 한 번 직접 한다** — 저장소의 `.claude/settings.json`만으로는 설치되지 않는다(대화형 세션의 "신뢰" 확인 뒤 안내만 나오고, `claude -p`·IDE·다른 도구가 띄운 작업 세션에서는 그 안내도 없다).
 
-1. Git 이 마켓플레이스 저장소를 **비밀번호 입력 없이** 읽을 수 있어야 한다(Claude Code 는 git 을 비대화식으로 실행한다).
+1. Git 이 마켓플레이스 저장소를 **비밀번호 입력 없이** 읽을 수 있어야 한다(Claude Code 는 git 을 비대화식으로 실행한다). 표준 저장소는 공개 저장소라 아래 HTTPS 주소는 로그인 없이 읽힌다.
    - HTTPS: Git Credential Manager 에 로그인 정보가 저장돼 있으면 된다. 한 번 `git clone <마켓플레이스 주소>`를 해 보면 저장된다.
    - SSH: 키가 ssh-agent 에 올라가 있으면 된다.
 2. 터미널에서 마켓플레이스를 등록하고 설치한다(사용자 범위: 이 PC 의 모든 폴더·worktree 에서 로드된다).
    ```
-   claude plugin marketplace add https://github.com/harrison-kook/login-test.git
+   claude plugin marketplace add https://github.com/harrison-kook/ai-team-standard.git
    claude plugin install team-tdd@ai-team-standard
    ```
    또는 Claude Code 안에서 `/plugin` → Marketplaces → `ai-team-standard` → `team-tdd` 설치.
